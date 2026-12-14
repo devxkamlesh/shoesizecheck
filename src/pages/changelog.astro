@@ -63,6 +63,25 @@ const pageSchema = JSON.stringify({
 
         <article class="release-entry">
           <div class="release-meta">
+            <span class="version-badge">v2.2.1</span>
+            <time datetime={release('2.2.1').date}>{formatReleaseDate(release('2.2.1').date)}</time>
+          </div>
+
+          <h2>Version 2.2.1</h2>
+
+          <h3>Original page titles restored</h3>
+          <p>
+            The <a href="/eu-to-us-shoe-size/">EU to US</a>, <a href="/uk-to-eu-shoe-size/">UK to EU</a> and <a href="/us-to-uk-shoe-size/">US to UK</a> converters have their earlier titles, descriptions and main headings back. Each page still converts both ways through the reverse lookup under the main calculator. The merged addresses from version 2.2.0 keep redirecting permanently, and the EU to UK address will be reviewed again once search engines have finished processing those redirects.
+          </p>
+
+          <h3>Sizes corrected against the chart</h3>
+          <p>
+            Several statements disagreed with our own size chart and now read from it. On the <a href="/shoe-size-in-cm/">shoe size in CM</a> guide, the benchmark cards and the 24, 24.5 and 25 cm answers were corrected (a 27 cm men's foot is EU 42.5, and a 25 cm women's foot is US women's 8). The <a href="/country/australia/">Australian guide</a>'s EU table and answers now match the chart (EU 40 is AU women's 8.5 or AU men's 6.5). The US to UK guide now says US women's sizes run about one size above men's, not three. The EU to US guide explains that its quick subtraction rules can be a full size off at the ends of the chart. We also removed two claims we could not support: an ISO mapping of US 9 to EU 42, and a US men's size for a 9-inch foot below our men's chart.
+          </p>
+        </article>
+
+        <article class="release-entry">
+          <div class="release-meta">
             <span class="version-badge">v2.2.0</span>
             <time datetime={release('2.2.0').date}>{formatReleaseDate(release('2.2.0').date)}</time>
           </div>
