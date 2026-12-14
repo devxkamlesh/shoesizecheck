@@ -34,6 +34,10 @@ const w38 = size('women', 'eu', 38);
 const w39 = size('women', 'eu', 39);
 const w40 = size('women', 'eu', 40);
 const m40 = size('men', 'eu', 40);
+// Largest gap between the quick formulas (US = EU - 33.5 men, EU - 31 women) and the chart.
+const formulaGap = (rows: typeof MEN_SIZE_ROWS, offset: number) => Math.max(...rows.map(r => Math.abs(r.us - (r.eu - offset))));
+const gapMen = formulaGap(MEN_SIZE_ROWS, 33.5);
+const gapWomen = formulaGap(WOMEN_SIZE_ROWS, 31);
 const benchmarks = [
   { gender: 'men', row: m42 }, { gender: 'men', row: m425 }, { gender: 'men', row: size('men', 'eu', 44) },
   { gender: 'women', row: w38 }, { gender: 'women', row: w39 }, { gender: 'women', row: w40 },
@@ -356,6 +360,7 @@ const relatedLinks = [
           <li>For men, subtract about 33.5 from the European size to approximate American men's sizing (for example, EU {m425.eu} − 33.5 = US Men's {m425.us}).</li>
           <li>For women, subtract about 31 from the European size to approximate American women's sizing (for example, EU {w39.eu} − 31 = US Women's {w39.us}).</li>
           <li>To reverse the calculation from US to EU, add about 33.5 for men (US {m425.us} + 33.5 = EU {m425.eu}) and about 31 for women (US {w39.us} + 31 = EU {w39.eu}).</li>
+          <li>These offsets are rough estimates: across our chart they are off by as much as {gapMen} US size for men and {gapWomen} for women, mostly at the smallest and largest sizes. For example, for EU {m40.eu} the men's formula works out to {m40.eu - 33.5}, while the chart says US {m40.us}. Use the table for the exact size.</li>
         </ul>
 
         <h3>4. Converting EU boot sizes to US footwear</h3>

@@ -51,12 +51,24 @@ function genderOf(label, sentence) {
   return w && !m ? ['women'] : m && !w ? ['men'] : ['men', 'women'];
 }
 
+// "EU 42.5 − 33.5 = US Men's 9": a size, a plus or minus, an offset, "=", then the result size.
+const ARITHMETIC = /\b(?:EU|US|UK|India)?\s?(\d{1,2}(?:\.\d+)?)\s*([+−-])\s*(\d{1,2}(?:\.\d+)?)\s*=\s*(?:EU|US|UK|India)?(?:\s+(?:Men|Women)'?s?)?\s?(\d{1,2}(?:\.\d+)?)\b/g;
+
 const problems = new Map();
 const files = fs.readdirSync(dist, { recursive: true }).filter(f => f.endsWith('.html'));
 for (const file of files) {
   const route = '/' + file.replace(/\\/g, '/').replace(/index\.html$/, '');
   if (SKIP_ROUTES.has(route)) continue;
   for (const sentence of textOf(fs.readFileSync(path.join(dist, file), 'utf8')).split(/\u2016|(?<=[.!?])\s+(?=[A-Z])/)) {
+    // Formula examples ("EU 42.5 \u2212 33.5 = US Men's 9", "UK 8 + 34 = EU 42") must add up.
+    for (const f of sentence.matchAll(ARITHMETIC)) {
+      const [, a, op, b, result] = f;
+      const expected = op === '+' ? Number(a) + Number(b) : Number(a) - Number(b);
+      if (Math.abs(expected - Number(result)) > 0.01) {
+        const key = `ARITH|${f[0]}|${route}`;
+        if (!problems.has(key)) problems.set(key, { claim: `formula ${f[0].trim()} (works out to ${+expected.toFixed(2)})`, sentence: sentence.trim().slice(0, 160), routes: [route] });
+      }
+    }
     if (SKIP.test(sentence) || !/\b(EU|US|UK)\s(Men'?s?\s|Women'?s?\s)?\d/i.test(sentence)) continue;
     // Range endpoints ("India 6 to 6.5", "22.5 to 23.0 cm") are approximations, not one-to-one claims.
     // Only a bare number can close a range; "UK 5 to EU 38" is a pairing, not a range.

@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
 import Footer from '../../components/Footer.astro';
+import { size, cm as cmText } from '../../data/size-lookup';
 import { SIZE_DATA, MEN_SIZE_ROWS, WOMEN_SIZE_ROWS } from '../../data/shoe-sizes';
 
 const domain = 'https://allshoesizeconverter.com';
@@ -23,6 +24,17 @@ const eu40Men = MEN_SIZE_ROWS.find(r => r.eu === 40)!;
 const eu40Women = WOMEN_SIZE_ROWS.find(r => r.eu === 40)!;
 const ogImage = `${domain}/og-image.png`;
 
+// EU to AU matrix and EU answers read from the chart (AU men = UK men; AU women = US women).
+const euRow = (g: 'men' | 'women', eu: number) => (g === 'men' ? MEN_SIZE_ROWS : WOMEN_SIZE_ROWS).find(r => r.eu === eu);
+const auMatrixEu = [...new Set([...MEN_SIZE_ROWS, ...WOMEN_SIZE_ROWS].map(r => r.eu))].filter(eu => eu >= 36 && eu <= 46).sort((a, b) => a - b);
+const auMatrix = auMatrixEu.map(eu => ({ eu, w: euRow('women', eu), m: euRow('men', eu) }));
+const auEu38w = size('women', 'eu', 38);
+const auEu385m = size('men', 'eu', 38.5);
+const auEu40m = size('men', 'eu', 40);
+const auEu40w = size('women', 'eu', 40);
+const auEu41m = size('men', 'eu', 41);
+const auEu41w = size('women', 'eu', 41);
+
 const faqs = [
   {
     q: 'Are Australian shoe sizes the same as US or UK shoe sizes?',
@@ -30,11 +42,11 @@ const faqs = [
   },
   {
     q: 'What is a European shoe size 38 in Australia?',
-    a: 'An EU 38 in Australia converts to an Australian Women size 7 to 7.5, or an Australian Men size 5. It represents a foot length of approximately 24.0 centimeters (9.4 inches).'
+    a: `An EU 38 is an Australian women's size ${auEu38w.australia} (US women's ${auEu38w.us}), for a foot of about ${cmText(auEu38w)} cm. Our men's chart has no EU 38: the nearest men's size is EU ${auEu385m.eu}, AU men's ${auEu385m.australia}.`
   },
   {
     q: 'What is a European shoe size 40 or 41 in Australia?',
-    a: 'An EU 40 shoe in Australia translates to an Australian Women size 9 to 9.5 or an Australian Men size 7.0 (25.4 cm). An EU 41 converts to an Australian Women size 10 or an Australian Men size 8.0 (26.0 cm).'
+    a: `EU 40 is AU women's ${auEu40w.australia} (${cmText(auEu40w)} cm) or AU men's ${auEu40m.australia} (${cmText(auEu40m)} cm). EU 41 is AU women's ${auEu41w.australia} (${cmText(auEu41w)} cm) or AU men's ${auEu41m.australia} (${cmText(auEu41m)} cm).`
   },
   {
     q: 'What is a European shoe size 44 in Australia?',
@@ -324,17 +336,9 @@ const countryLinks = [
                 </tr>
               </thead>
               <tbody>
-                <tr><td><strong>EU 36</strong></td><td>AU 5.5 to 6.0</td><td>AU 3.5</td><td>22.5 cm</td><td>8.9"</td></tr>
-                <tr><td><strong>EU 37</strong></td><td>AU 6.0 to 6.5</td><td>AU 4.0 to 4.5</td><td>23.5 cm</td><td>9.3"</td></tr>
-                <tr><td><strong>EU 38</strong></td><td>AU 7.0 to 7.5</td><td>AU 5.0</td><td>24.0 cm</td><td>9.4"</td></tr>
-                <tr><td><strong>EU 39</strong></td><td>AU 8.0 to 8.5</td><td>AU 6.0</td><td>24.5 cm</td><td>9.6"</td></tr>
-                <tr><td><strong>EU 40</strong></td><td>AU 9.0 to 9.5</td><td>AU 6.5 to 7.0</td><td>25.0 cm</td><td>9.8"</td></tr>
-                <tr><td><strong>EU 41</strong></td><td>AU 10.0</td><td>AU 7.5 to 8.0</td><td>26.5 cm</td><td>10.4"</td></tr>
-                <tr><td><strong>EU 42</strong></td><td>AU 10.5 to 11.0</td><td>AU 8.0 to 8.5</td><td>27.0 cm</td><td>10.6"</td></tr>
-                <tr><td><strong>EU 43</strong></td><td>AU 11.5 to 12.0</td><td>AU 9.0 to 9.5</td><td>27.5 cm</td><td>10.8"</td></tr>
-                <tr><td><strong>EU 44</strong></td><td>-</td><td>AU 9.5 to 10.0</td><td>28.0 cm</td><td>11.0"</td></tr>
-                <tr><td><strong>EU 45</strong></td><td>-</td><td>AU 10.5</td><td>29.0 cm</td><td>11.4"</td></tr>
-                <tr><td><strong>EU 46</strong></td><td>-</td><td>AU 11.5</td><td>30.0 cm</td><td>11.8"</td></tr>
+                {auMatrix.map(({ eu, w, m }) => (
+                  <tr><td><strong>EU {eu}</strong></td><td>{w ? `AU ${w.australia}` : '–'}</td><td>{m ? `AU ${m.australia}` : '–'}</td><td>{[m && `${m.cm.toFixed(1)} cm (men)`, w && `${w.cm.toFixed(1)} cm (women)`].filter(Boolean).join(' · ')}</td><td>{(m ?? w)!.inch.toFixed(1)}"</td></tr>
+                ))}
               </tbody>
             </table>
           </div>

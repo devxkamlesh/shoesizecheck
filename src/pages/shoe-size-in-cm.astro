@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Footer from '../components/Footer.astro';
+import { size, cm as cmText } from '../data/size-lookup';
 import { MEN_SIZE_ROWS, WOMEN_SIZE_ROWS, KIDS_SIZE_ROWS } from '../data/shoe-sizes';
 
 const domain = 'https://allshoesizeconverter.com';
@@ -10,6 +11,13 @@ const pageCanonical = `${domain}/shoe-size-in-cm/`;
 const pageTitle = 'Shoe size in CM: centimeters to shoe size chart';
 const pageDescription = 'Convert foot length in centimeters to shoe size. CM to UK, US, EU, and India charts for men, women, and kids with UK shoe sizes in cm.';
 const ogImage = `${domain}/og-image.png`;
+
+// Foot-length answers read from the chart.
+const footAnswer = (cm: number) => {
+  const m = size('men', 'cm', cm);
+  const w = size('women', 'cm', cm);
+  return `A ${cm} cm foot equals US Men's ${m.us} (UK and India ${m.uk}, EU ${m.eu}) or US Women's ${w.us} (UK ${w.uk}, EU ${w.eu}), and Japan ${cm}.`;
+};
 
 const faqs = [
   {
@@ -26,15 +34,15 @@ const faqs = [
   },
   {
     q: 'What is 24 cm in shoe size?',
-    a: 'A 24 cm foot equals US Men\'s 6 (UK and India 5.5, EU 38.5) or US Women\'s 7 (UK 5, EU 38), and Japan 24.'
+    a: footAnswer(24)
   },
   {
     q: 'What is 24.5 cm in shoe size?',
-    a: 'A 24.5 cm foot corresponds to US Men\'s 6.5 (UK and India 6, EU 39) or US Women\'s 7.5 (UK 5.5, EU 38.5), and Japan 24.5.'
+    a: footAnswer(24.5)
   },
   {
     q: 'What is 25 cm in shoe size?',
-    a: 'A 25 cm foot equals US Men\'s 7, US Women\'s 8.5, UK 6.5, EU 40, India 6.5, and Japan 25.'
+    a: footAnswer(25)
   },
   {
     q: 'What size shoe width is considered wide in CM?',
@@ -56,14 +64,13 @@ const faqSchema = JSON.stringify({
   })),
 });
 
-const benchmarkRows = [
-  { cm: 24, usM: 6, usW: 7.5, uk: 5.5, eu: 38 },
-  { cm: 25, usM: 7, usW: 8.5, uk: 6.5, eu: 40 },
-  { cm: 26, usM: 8, usW: 9.5, uk: 7.5, eu: 41 },
-  { cm: 27, usM: 9, usW: 10.5, uk: 8.5, eu: 42 },
-  { cm: 28, usM: 10, usW: 11.5, uk: 9.5, eu: 43 },
-  { cm: 29, usM: 11, usW: 12.5, uk: 10.5, eu: 44.5 }
-];
+// Benchmark cards: men's row for each whole centimetre, plus the women's US size for the
+// same foot length where the women's chart has one. UK and EU are the men's values.
+const benchmarkRows = [24, 25, 26, 27, 28, 29].map(cm => {
+  const m = MEN_SIZE_ROWS.find(r => r.cm === cm)!;
+  const w = WOMEN_SIZE_ROWS.find(r => r.cm === cm);
+  return { cm, usM: m.us, usW: w ? w.us : '–', uk: m.uk, eu: m.eu };
+});
 ---
 
 <Layout
@@ -109,8 +116,8 @@ const benchmarkRows = [
               <div class="cm-meta">
                 <span>US Men: <strong>{item.usM}</strong></span>
                 <span>US Women: <strong>{item.usW}</strong></span>
-                <span>UK: <strong>{item.uk}</strong></span>
-                <span>EU: <strong>{item.eu}</strong></span>
+                <span>UK Men: <strong>{item.uk}</strong></span>
+                <span>EU Men: <strong>{item.eu}</strong></span>
               </div>
             </div>
           ))}
@@ -222,7 +229,7 @@ const benchmarkRows = [
             <p>When shopping for growing kids, measure their feet every 8 to 12 weeks. Always choose a shoe size that provides 10 to 12 mm of space in front of the longest toe.</p>
 
             <h3 class="heading-md">How to use the CM tongue tag when buying sneakers</h3>
-            <p>When buying athletic sneakers from brands like Nike, Adidas, Asics, and New Balance, note that US-to-EU charts can differ. For example, a Nike US 9 is labeled as EU 42.5 on shoe tags, whereas standard ISO 19407 maps US 9 to EU 42.</p>
+            <p>When buying athletic sneakers from brands like Nike, Adidas, Asics, and New Balance, note that US-to-EU charts can differ. For example, a men's US 9 is labelled EU 42.5 by Nike, which our chart follows, and EU 42 2/3 by Adidas, which prints EU sizes in thirds.</p>
 
             <div class="prose-callout">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
