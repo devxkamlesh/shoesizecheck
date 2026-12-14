@@ -40,6 +40,22 @@ const benchmarks = [
   { gender: 'women', row: w5 }, { gender: 'women', row: w6 }, { gender: 'women', row: w7 },
 ];
 
+// Common sizes answer box. In our chart a UK size maps to the same EU size for men and women,
+// so one table serves both; the build fails if that ever stops being true.
+const adultRows = [...MEN_SIZE_ROWS, ...WOMEN_SIZE_ROWS];
+const ukToEu = (uk: number) => {
+  const eus = [...new Set(adultRows.filter(r => r.uk === uk).map(r => r.eu))];
+  if (eus.length !== 1) throw new Error(`UK ${uk} maps to ${eus.length} EU sizes`);
+  return eus[0];
+};
+const euToUk = (eu: number) => {
+  const uks = [...new Set(adultRows.filter(r => r.eu === eu).map(r => r.uk))];
+  if (uks.length !== 1) throw new Error(`EU ${eu} maps to ${uks.length} UK sizes`);
+  return uks[0];
+};
+const commonUk = [4, 5, 6, 7, 8, 9, 10, 11].map(uk => ({ uk, eu: ukToEu(uk) }));
+const commonEu = [38, 39, 40, 41, 42, 43, 44, 45, 46].map(eu => ({ eu, uk: euToUk(eu) }));
+
 const faqs = [
   {
     q: 'How do I convert UK shoe sizes to European (EU) sizes?',
@@ -137,6 +153,28 @@ const relatedLinks = [
           <div class="stat-pill">
             <span class="stat-label">General Formula</span>
             <span class="stat-val">EU ≈ UK + 34 (men), + 33 (women)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Common sizes at a glance -->
+    <section class="common-band" id="common-sizes" aria-labelledby="common-title">
+      <div class="page-inner">
+        <h2 class="common-title" id="common-title">Common UK and EU shoe sizes at a glance</h2>
+        <p class="common-sub">The same numbers apply to men's and women's shoes in our chart. For half sizes and kids, use the converter below.</p>
+        <div class="common-grid">
+          <div class="common-card">
+            <h3 class="common-card-title">UK size in EU</h3>
+            <ul class="common-list">
+              {commonUk.map(r => <li><span>UK {r.uk}</span><strong>EU {r.eu}</strong></li>)}
+            </ul>
+          </div>
+          <div class="common-card">
+            <h3 class="common-card-title">EU size in UK</h3>
+            <ul class="common-list">
+              {commonEu.map(r => <li><span>EU {r.eu}</span><strong>UK {r.uk}</strong></li>)}
+            </ul>
           </div>
         </div>
       </div>
@@ -522,6 +560,17 @@ const relatedLinks = [
 </script>
 
 <style>
+  .common-band { padding: 32px 24px 8px; background: var(--v-canvas); }
+  .common-title { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 24px); font-weight: 700; letter-spacing: -0.02em; color: var(--v-ink); margin: 0 0 6px; }
+  .common-sub { font-size: 14px; color: var(--v-mute); margin: 0 0 16px; }
+  .common-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .common-card { background: var(--v-elevated); border: 1px solid var(--v-hairline); border-radius: var(--v-r-md); padding: 14px 16px; }
+  .common-card-title { font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--v-mute); margin: 0 0 8px; }
+  .common-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 4px 16px; }
+  .common-list li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--v-hairline-soft); font-size: 14px; color: var(--v-body); font-variant-numeric: tabular-nums; }
+  .common-list strong { color: var(--v-ink); }
+  @media (max-width: 640px) { .common-grid { grid-template-columns: 1fr; } }
+
   /* Layout tokens */
   .page-inner {
     max-width: 1080px;
