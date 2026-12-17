@@ -1,0 +1,38 @@
+---
+// AnswerBox.astro: the page's direct answer, shown right under the hero, before the converter.
+// Rows are built by the page from the shared size chart, so the numbers cannot drift.
+interface Props {
+  id: string;
+  heading: string;
+  answer: string;
+  columns: string[];
+  rows: (string | number)[][];
+  note?: string;
+}
+const { id, heading, answer, columns, rows, note } = Astro.props;
+---
+
+<section class="ab-band" aria-labelledby={`${id}-title`}>
+  <div class="ab-inner">
+    <h2 class="ab-title" id={`${id}-title`}>{heading}</h2>
+    <p class="ab-answer">{answer}</p>
+    <div class="scroll-x">
+      <table class="size-table ab-table">
+        <thead><tr>{columns.map(c => <th scope="col">{c}</th>)}</tr></thead>
+        <tbody>
+          {rows.map(r => <tr>{r.map(v => <td>{v}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+    {note && <p class="ab-note">{note}</p>}
+  </div>
+</section>
+
+<style>
+  .ab-band { padding: 32px 24px 8px; background: var(--v-canvas); }
+  .ab-inner { max-width: 960px; margin: 0 auto; }
+  .ab-title { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 24px); font-weight: 700; letter-spacing: -0.02em; color: var(--v-ink); margin: 0 0 8px; }
+  .ab-answer { font-size: 16px; line-height: 24px; color: var(--v-ink); margin: 0 0 16px; max-width: 760px; }
+  .ab-table { background: var(--v-elevated); }
+  .ab-note { font-size: 13px; line-height: 20px; color: var(--v-mute); margin: 12px 0 0; max-width: 760px; }
+</style>

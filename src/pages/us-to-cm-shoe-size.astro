@@ -4,6 +4,11 @@ import Header from '../components/Header.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RelatedLinks from '../components/RelatedLinks.astro';
 import Footer from '../components/Footer.astro';
+import AnswerBox from '../components/AnswerBox.astro';
+import BenchEvidence from '../components/BenchEvidence.astro';
+import Sources from '../components/Sources.astro';
+import { size, cm as cmText } from '../data/size-lookup';
+import { BENCH_TESTS } from '../data/bench-tests';
 import { MEN_SIZE_ROWS, WOMEN_SIZE_ROWS, KIDS_SIZE_ROWS } from '../data/shoe-sizes';
 
 const domain = 'https://allshoesizeconverter.com';
@@ -17,26 +22,35 @@ const menSizes = MEN_SIZE_ROWS.map(r => ({ us: r.us, cm: r.cm, inch: r.inch, jp:
 const womenSizes = WOMEN_SIZE_ROWS.map(r => ({ us: r.us, cm: r.cm, inch: r.inch, jp: r.cm, eu: r.eu, uk: r.uk }));
 const kidsSizes = KIDS_SIZE_ROWS.map(r => ({ us: r.us, cm: r.cm, inch: r.inch, eu: r.eu, uk: r.uk, stage: r.stage }));
 
+// Every size on this page comes from the shared chart.
+const ucAnswerRows = [6, 7, 8, 9, 10, 11, 12].map(us => {
+  const m = MEN_SIZE_ROWS.find(r => r.us === us), w = WOMEN_SIZE_ROWS.find(r => r.us === us);
+  return [`US ${us}`, m ? `${m.cm.toFixed(1)} cm` : '–', w ? `${w.cm.toFixed(1)} cm` : '–'];
+});
+const um8 = size('men', 'us', 8), um9 = size('men', 'us', 9), um10 = size('men', 'us', 10), um25 = size('men', 'cm', 25);
+const uw8 = size('women', 'us', 8), uw9 = size('women', 'us', 9);
+// Largest gap between the quick formulas and the chart, in centimetres.
+const cmGap = (rows: typeof MEN_SIZE_ROWS, add: number) => Math.max(...rows.map(r => Math.abs(r.cm - (r.us * 0.85 + add)))).toFixed(1);
+const gapMenCm = cmGap(MEN_SIZE_ROWS, 19.3), gapWomenCm = cmGap(WOMEN_SIZE_ROWS, 18.2);
+const bNike = BENCH_TESTS.nike, bAdidas = BENCH_TESTS.adidas;
+const mmOver = (t: typeof bNike) => Math.round((t.insoleCm - t.label.cm!) * 10);
+
 const faqs = [
   {
-    q: 'How many centimeters correspond to each US shoe size?',
-    a: 'In American shoe sizing, each full size step equals one-third of an inch (8.46 millimeters or approximately 0.85 cm), while each half size equals 4.23 mm (approximately 0.42 cm). In men\'s sizing, US 8 equals 26.0 cm, US 8.5 is 26.5 cm, US 9 is 27.0 cm, US 9.5 is 27.5 cm, and US 10 is 28.0 cm. In women\'s sizing, US 6 is 23.0 cm, US 7 is 24.0 cm, and US 8 is 25.0 cm.'
+    q: 'What is US size 9 in cm?',
+    a: `A men's US ${um9.us} fits a ${cmText(um9)} cm foot. A women's US ${uw9.us} fits a ${cmText(uw9)} cm foot.`
   },
   {
-    q: 'How do I convert my US shoe size to centimeters?',
-    a: 'To convert your US shoe size to centimeters, reference our conversion chart or use our calculator above. For men, foot length in centimeters is approximately (US Size × 0.85) + 19.3. For women, foot length in centimeters is approximately (US Size × 0.85) + 18.2. Checking your foot length in centimeters or Japanese (JP) size on the tongue tag of your running shoes provides the most reliable result.'
+    q: 'Is there a formula to convert US shoe size to cm?',
+    a: `Roughly: foot length in cm = US men's size × 0.85 + 19.3, or US women's size × 0.85 + 18.2. Across our chart this is off by up to ${gapMenCm} cm for men and ${gapWomenCm} cm for women, so use the table for an exact answer.`
   },
   {
-    q: 'Why is measuring foot size in centimeters more consistent than US shoe sizes?',
-    a: 'Centimeters provide a standardized physical metric that does not vary between regional definitions. While an American size 9 can fit differently between Nike, Adidas, and Clarks due to varying manufacturing lasts and widths, 27.0 cm represents the exact anatomical length of the footbed.'
+    q: 'Is the cm on a shoe box the foot length or the inside of the shoe?',
+    a: `It is the foot length the shoe is made for. Two shoes we measured both list ${bNike.label.cm!.toFixed(1)} cm; their insoles were ${bNike.insoleCm.toFixed(1)} cm and ${bAdidas.insoleCm.toFixed(1)} cm, only ${mmOver(bNike)} and ${mmOver(bAdidas)} mm longer. Compare your measured foot with the box number directly.`
   },
   {
-    q: 'Are centimeter measurements on shoe labels foot length or inner shoe length?',
-    a: 'On international athletic footwear from brands including Nike, Adidas, New Balance, and Asics, the CM/JP measurement printed on the box and tongue tag indicates the recommended bare foot length for that shoe, not the internal cavity length. Manufacturers include approximately 1.0 to 1.5 cm of toe clearance beyond the stated foot length.'
-  },
-  {
-    q: 'How much toe room should I leave when choosing a shoe size in centimeters?',
-    a: 'Allow approximately 1.0 to 1.5 centimeters (about a thumb width) of space between your longest toe and the front tip of the shoe. This space allows your foot to expand during walking and prevents toe impact when running or descending stairs.'
+    q: 'What if my foot is between two sizes?',
+    a: 'Take the larger size. Feet swell during the day and when walking, and a slightly long shoe can be fixed with a thicker sock or insole, while a short shoe cannot.'
   }
 ];
 
@@ -111,6 +125,15 @@ const relatedLinks = [
         </div>
       </div>
     </section>
+
+    <AnswerBox
+      id="uc-answer"
+      heading="US shoe size in centimetres"
+      answer={`A men's US ${um9.us} fits a ${cmText(um9)} cm foot and a women's US ${uw8.us} fits a ${cmText(uw8)} cm foot. Find your size below.`}
+      columns={['US size', "Men's foot length", "Women's foot length"]}
+      rows={ucAnswerRows}
+      note="Foot length is the measurement of your bare foot from heel to longest toe. A dash means the size is outside our chart."
+    />
 
     <!-- Interactive Calculator -->
     <section class="converter-band">
@@ -335,58 +358,28 @@ const relatedLinks = [
       </div>
     </section>
 
-    <!-- Editorial Guide -->
+    <!-- What the centimetres mean -->
     <section class="editorial-band">
       <div class="page-inner prose-article">
-        <h2 class="editorial-main-title">US to CM shoe sizing: metric conversion, math, and measurement</h2>
-
-        <p class="lead-paragraph">
-          When buying footwear online from global retailers or choosing athletic sneakers, numerical sizes can vary by country. Learning how to convert US shoe sizes to centimeters gives you a standardized metric that clarifies sizing across brands. Centimeters represent the physical length of your footbed, providing a consistent baseline across American, Japanese, and European footwear.
-        </p>
-
-        <h3>How many centimeters correspond to each US shoe size</h3>
-        <p>
-          Shoe sizing in the United States derives from the imperial barleycorn unit, where each full size step equals one-third of an inch (1/3″). For full historical details on this scale, consult our <a href="/shoe-size-in-inches/">guide to shoe sizes in inches</a>. In metric terms:
-        </p>
-        <ul>
-          <li>One full size step equals 1/3 inch, or 0.846 cm (8.46 mm).</li>
-          <li>One half size step equals 1/6 inch, or 0.423 cm (4.23 mm).</li>
-        </ul>
-        <p>
-          Footbed length expands by roughly 0.85 centimeters per full size and approximately 0.42 centimeters per half size:
-        </p>
-        <ul>
-          <li>Men's US 7 fits a 25.0 cm footbed.</li>
-          <li>Men's US 8 fits a 26.0 cm footbed.</li>
-          <li>Men's US 9 fits a 27.0 cm footbed.</li>
-          <li>Men's US 10 fits a 28.0 cm footbed.</li>
-          <li>Men's US 11 fits a 29.0 cm footbed.</li>
-        </ul>
-
-        <h3>Why centimeters provide a consistent reference</h3>
-        <p>
-          US sizes use separate scales for men and women. An American women's size 8 is engineered for a 25.0 cm footbed, whereas an American men's size 8 is engineered for a 26.0 cm footbed.
-        </p>
-        <p>
-          Centimeter measurements rely on an absolute physical unit. A foot measuring 26.5 cm remains 26.5 cm worldwide. When you know your exact measurement in centimeters, you reduce sizing errors across different shoe makers.
-        </p>
-
-        <h3>Measuring your foot length in centimeters</h3>
-        <p>
-          For our complete step-by-step tracing tutorial and sizing formulas, read our guide on <a href="/shoe-size-by-foot-length/">how to measure shoe size by foot length</a>.
-        </p>
-
-        <h3>Adding toe clearance between insole length and foot length</h3>
-        <p>
-          On modern athletic footwear from brands like Nike, Adidas, New Balance, and Asics, the centimeter measurement on the tongue tag indicates the recommended bare foot length. Shoemakers add approximately 10 to 15 mm of clearance beyond that figure to accommodate foot movement during walking and running. If you measure a removable insole directly with a tape measure, the insole will measure 1.0 to 1.5 cm longer than the foot. Compare your measured foot length directly to the brand footbed recommendation.
-        </p>
-
-        <h3>Japanese sizing and Mondopoint equivalents</h3>
-        <p>
-          Japanese footwear sizing (JP) uses foot length in centimeters. A Japanese size marked JP 27.0 corresponds to a 27.0 cm footbed, equivalent to US Men's 9.0. Mondopoint, codified under ISO 9407:2019, measures foot length and foot width in millimeters. A marking of 270 denotes a 270 mm length. Checking the JP or Mondopoint metric on athletic shoes, ski boots, or international imports gives an exact translation.
-        </p>
+        <h2 class="editorial-main-title">What the centimetres on a US shoe mean</h2>
+        <p class="lead-paragraph">A centimetre size is the length of the bare foot a shoe is made for, so it is the easiest way to compare brands and countries.</p>
+        <p>US sizes grow by a third of an inch (8.46 mm) per full size, so the foot length rises by about 0.85 cm per size. In our chart, a men's US {um8.us} fits {cmText(um8)} cm and a men's US {um10.us} fits {cmText(um10)} cm. Women's sizes use a separate scale: a women's US {uw8.us} fits {cmText(uw8)} cm, the same foot as a men's US {um25.us}.</p>
+        <p>The centimetre figure printed on a shoe box is the foot length, not the length of the inside. The two boxes we measured below both list {bNike.label.cm!.toFixed(1)} cm, and their insoles are only {mmOver(bAdidas)} to {mmOver(bNike)} mm longer, so compare your measured foot with the box number directly instead of adding a large allowance.</p>
+        <p>Japanese sizes are foot lengths too, so a men's US {um9.us} is a Japanese {cmText(um9)}: see our <a href="/us-to-japan-shoe-size/">US to Japan converter</a>. To get your own number, follow the <a href="/what-is-my-shoe-size/">foot measuring guide</a>.</p>
       </div>
     </section>
+
+    <BenchEvidence
+      ids={['nike', 'adidas']}
+      heading="How much longer is the insole than the size on the box?"
+      intro="We measured the insoles of two shoes that both list a 27.0 cm foot length on the box."
+      takeaway={`Both boxes list ${bNike.label.cm!.toFixed(1)} cm. The insoles measured ${bNike.insoleCm.toFixed(1)} cm and ${bAdidas.insoleCm.toFixed(1)} cm, ${mmOver(bNike)} and ${mmOver(bAdidas)} mm longer. The centimetre number on a box is the foot it fits.`}
+    />
+
+    <Sources
+      ids={['nikeMen', 'nikeWomen', 'iso9407', 'iso19407']}
+      method="Our centimetre columns match the CM/JP column of Nike's published men's and women's charts, and they are foot lengths, the same basis as ISO 9407 (Mondopoint) and ISO 19407."
+    />
 
     <!-- FAQ Section -->
     <section class="faq-band">

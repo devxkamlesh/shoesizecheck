@@ -1,0 +1,47 @@
+---
+// NikeCmCheck.astro: our centimetre column beside the CM/JP column of Nike's published men's and
+// women's charts (values in sources.ts, read on SOURCES_CHECKED). Matches are computed, not typed.
+import { MEN_SIZE_ROWS, WOMEN_SIZE_ROWS } from '../data/shoe-sizes';
+import { NIKE_CHART, SOURCES, SOURCES_CHECKED } from '../data/sources';
+
+interface Props { heading: string; intro: string; }
+const { heading, intro } = Astro.props;
+
+const rows = [
+  ...NIKE_CHART.men.map(n => ({ g: "Men's", us: n.us, nike: n.cm, ours: MEN_SIZE_ROWS.find(r => r.us === n.us)?.cm })),
+  ...NIKE_CHART.women.map(n => ({ g: "Women's", us: n.us, nike: n.cm, ours: WOMEN_SIZE_ROWS.find(r => r.us === n.us)?.cm })),
+].map(r => {
+  if (r.ours === undefined) throw new Error(`NikeCmCheck: no chart row for ${r.g} US ${r.us}`);
+  const ours: number = r.ours;
+  return { ...r, ours, match: Math.abs(ours - r.nike) < 0.01 };
+});
+const matched = rows.filter(r => r.match).length;
+const checked = new Date(SOURCES_CHECKED + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+
+<section class="ncc-band" aria-labelledby="ncc-title">
+  <div class="ncc-inner">
+    <p class="mono-eyebrow">Chart check</p>
+    <h2 class="ncc-title" id="ncc-title">{heading}</h2>
+    <p class="ncc-intro">{intro} We compared {rows.length} sizes with the CM/JP column of <a href={SOURCES.nikeMen.url} target="_blank" rel="noopener">Nike's men's</a> and <a href={SOURCES.nikeWomen.url} target="_blank" rel="noopener">women's</a> size charts on {checked}: {matched} of {rows.length} match exactly.</p>
+    <div class="scroll-x">
+      <table class="size-table ncc-table">
+        <thead><tr><th scope="col">Size</th><th scope="col">Our chart (cm)</th><th scope="col">Nike CM/JP</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          {rows.map(r => (
+            <tr><td>{r.g} US {r.us}</td><td>{r.ours.toFixed(1)}</td><td>{r.nike.toFixed(1)}</td><td>{r.match ? 'Same' : `Differs by ${Math.abs(r.ours - r.nike).toFixed(1)} cm`}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ncc-band { padding: 56px 24px; background: var(--v-canvas); border-top: 1px solid var(--v-hairline); }
+  .ncc-inner { max-width: 960px; margin: 0 auto; }
+  .ncc-title { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); font-weight: 700; letter-spacing: -0.025em; color: var(--v-ink); margin: 8px 0 10px; }
+  .ncc-intro { font-size: 15px; line-height: 24px; color: var(--v-body); margin: 0 0 20px; max-width: 760px; }
+  .ncc-intro a { color: var(--v-link); }
+  .ncc-table { background: var(--v-elevated); }
+</style>

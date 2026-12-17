@@ -4,6 +4,10 @@ import Header from '../../components/Header.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
 import Footer from '../../components/Footer.astro';
+import AnswerBox from '../../components/AnswerBox.astro';
+import NikeCmCheck from '../../components/NikeCmCheck.astro';
+import Sources from '../../components/Sources.astro';
+import { BENCH_TESTS } from '../../data/bench-tests';
 import { size, cm as cmText } from '../../data/size-lookup';
 import { SIZE_DATA, MEN_SIZE_ROWS, WOMEN_SIZE_ROWS, KIDS_SIZE_ROWS } from '../../data/shoe-sizes';
 
@@ -15,38 +19,33 @@ const pageTitle = 'Japan Shoe Size Chart: JP to US, EU and CM Sizing Guide';
 const pageDescription = 'Japan shoe size chart for men, women, and kids. Convert Japanese cm sizes to US, UK, and EU with JIS width standards (E to 4E) and brand size guides.';
 const ogImage = `${domain}/og-image.png`;
 
+// Every size on this page comes from the shared chart (men's and women's rows by foot length).
+const jpMen = (cm: number) => MEN_SIZE_ROWS.find(r => r.cm === cm);
+const jpWomen = (cm: number) => WOMEN_SIZE_ROWS.find(r => r.cm === cm);
+const jpAnswerRows = [23, 24, 25, 26, 26.5, 27, 28].map(cm => {
+  const m = jpMen(cm), w = jpWomen(cm);
+  return [`JP ${cm.toFixed(1)}`, m ? `US ${m.us}` : '–', w ? `US ${w.us}` : '–', m ? `UK ${m.uk}` : '–', m ? `EU ${m.eu}` : '–'];
+});
+const jm25 = size('men', 'cm', 25), jm26 = size('men', 'cm', 26), jm27 = size('men', 'cm', 27);
+const jw25 = size('women', 'cm', 25), jw26 = size('women', 'cm', 26), jw27 = size('women', 'cm', 27);
+const benchNike = BENCH_TESTS.nike, benchAdidas = BENCH_TESTS.adidas;
+
 const faqs = [
   {
-    q: 'How do Japanese shoe sizes work?',
-    a: 'Japanese shoe sizes are based directly on foot length in centimeters according to JIS S 5037. A Japan size 26.0 means the shoe accommodates a foot length of 26.0 centimeters (260 millimeters). Shoemakers incorporate 10 to 15 millimeters of toe clearance into the last.'
+    q: 'What is a Japan shoe size 25, 26 or 27 in US sizes?',
+    a: `For men, JP 25 is US ${jm25.us}, JP 26 is US ${jm26.us} and JP 27 is US ${jm27.us}. For women, JP 25 is US women's ${jw25.us}, JP 26 is US women's ${jw26.us} and JP 27 is US women's ${jw27.us}.`
   },
   {
-    q: 'What is a Japan shoe size 25, 26, or 27 in US sizes?',
-    a: 'Under ISO/TS 19407:2015 tables for men, Japan 25.0 cm corresponds to US Men 7.0, Japan 26.0 cm equals US Men 8.0, Japan 26.5 cm equals US Men 8.5, and Japan 27.0 cm equals US Men 9.0. For women, Japan 23.5 cm equals US Women 6.5, Japan 24.0 cm equals US Women 7.0, and Japan 25.0 cm equals US Women 8.0.'
+    q: 'What is the difference between Japanese and Korean shoe sizes?',
+    a: 'None in length. Japan writes the foot length in centimetres (26.5) and South Korea writes it in millimetres (265), so a JP 26.5 and a Korean 265 are the same size.'
   },
   {
-    q: 'What is a 23.5 cm shoe size in Japan?',
-    a: 'A 23.5 cm shoe size in Japan represents a foot that measures 23.5 centimeters from the heel to the longest toe. In international sizing, JP 23.5 converts to US Women 6.5, US Men 5.5, EU 37.5, UK 4.5, and South Korea 235 mm.'
+    q: 'Are Japanese shoe sizes the same for men and women?',
+    a: `The number means the same foot length for both: a JP 25 fits a 25 cm foot. The US equivalent depends on gender, because the US has two scales: JP 25 is US men's ${jm25.us} but US women's ${jw25.us}.`
   },
   {
-    q: 'What is the difference between Japanese shoe sizes (cm) and Korean shoe sizes (mm)?',
-    a: 'Japanese and Korean shoe sizes follow the metric Mondopoint framework. Japan expresses shoe sizes in centimeters with 0.5 cm increments, whereas South Korea expresses shoe sizes in millimeters with 5 mm increments. A Japanese 27.0 cm size equals a Korean 270 mm size.'
-  },
-  {
-    q: 'What do E, 2E, 3E, and 4E width markings mean on Japanese footwear?',
-    a: 'Width in Japan is codified under JIS S 5037 based on ball girth. Rating 2E is standard medium width for Japanese men, and E is standard medium for Japanese women. Ratings 3E and 4E designate wide and extra-wide cuts designed for higher insteps.'
-  },
-  {
-    q: 'How do Japanese running shoes like Asics and Mizuno fit?',
-    a: 'Asics and Mizuno manufacture running shoes true to Japanese centimeter footbed length. For marathon racing, runners often select a half size up (0.5 cm larger) to accommodate forefoot expansion during distance running.'
-  },
-  {
-    q: 'How do I measure my foot in centimeters for Japanese shoes?',
-    a: 'Place a sheet of paper against a vertical wall on a hard floor. Stand upright with your heel touching the wall. Mark the tip of your longest toe on the paper with a vertical pencil. Measure the distance from the wall to the mark in centimeters. That length is your Japanese shoe size.'
-  },
-  {
-    q: 'Are Japanese shoe sizes unisex?',
-    a: 'Physical length in centimeters is unisex: a 25.0 cm foot requires a 25.0 cm shoe in men or women models. Men and women models differ in ball girth: standard men shoes use a 2E last, whereas women models use an E last.'
+    q: 'Is the centimetre size on a shoe box the foot length or the inside of the shoe?',
+    a: `It is the foot length the shoe is made for. We measured a Nike and an Adidas shoe that both list ${benchNike.label.cm!.toFixed(1)} cm on the box: the insoles were ${benchNike.insoleCm.toFixed(1)} cm and ${benchAdidas.insoleCm.toFixed(1)} cm, only a few millimetres longer. Measure your foot and choose the size with the same number.`
   }
 ];
 
@@ -127,6 +126,15 @@ const countryLinks = [
         </div>
       </div>
     </section>
+
+    <AnswerBox
+      id="jp-answer"
+      heading="Japanese shoe size is your foot length in cm"
+      answer="A Japanese size is the length of the foot it fits, in centimetres: a JP 26.5 fits a 26.5 cm foot. Find your US, UK and EU size below."
+      columns={['Japan (cm)', 'US men', 'US women', 'UK men', 'EU men']}
+      rows={jpAnswerRows}
+      note="A dash means the size is outside our men's or women's chart. Women's UK and EU sizes are in the women's table further down."
+    />
 
     <!-- Interactive Japan Size Converter Tool -->
     <section class="converter-band">
@@ -289,74 +297,37 @@ const countryLinks = [
           </div>
         </div>
 
-        <!-- 4. Japanese JIS Width Fitting Standards -->
-        <div class="table-card" style="margin-top:36px">
-          <div class="table-card-head">
-            <div>
-              <h3 class="heading-sm">Japanese JIS footwear width standards (JIS S 5037)</h3>
-              <p class="body-sm text-mute">Forefoot ball girth ratings from narrow A fittings to wide 4E and F cuts</p>
-            </div>
-            <span class="category-pill">JIS S 5037 width matrix</span>
-          </div>
-          <div class="scroll-x">
-            <table class="size-table" aria-label="Japanese JIS Shoe Width Standards">
-              <thead>
-                <tr>
-                  <th>JIS Width Code</th>
-                  <th>Classification</th>
-                  <th>Relative Profile</th>
-                  <th>Typical Population Match</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>A, B, C</strong></td><td>Very narrow to slim</td><td>Slender instep, low volume</td><td>Rare in domestic lines; slim international feet</td></tr>
-                <tr><td><strong>D</strong></td><td>Narrow for men, medium for women</td><td>Fitted forefoot, snug arch</td><td>Standard western medium; narrow in Japan</td></tr>
-                <tr><td><strong>E</strong></td><td>Slim for men, standard for women</td><td>Balanced anatomical width</td><td>Standard baseline for Japanese women</td></tr>
-                <tr><td><strong>2E (EE)</strong></td><td>Standard medium for men, wide for women</td><td>Moderate ball girth, comfortable splay</td><td>Standard baseline for Japanese men (60 percent share)</td></tr>
-                <tr><td><strong>3E (EEE)</strong></td><td>Wide fit</td><td>Broad metatarsal spread, high instep</td><td>Recommended for wide feet or marathon swelling</td></tr>
-                <tr><td><strong>4E (EEEE)</strong></td><td>Extra wide fit</td><td>Generous toe box, high vertical volume</td><td>Athletes with bunions or pronounced flat arches</td></tr>
-                <tr><td><strong>F, G</strong></td><td>Super extra wide</td><td>Maximum forefoot room available</td><td>Specialty therapeutic or wide commercial lasts</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- Deep-Dive SEO Editorial Prose Content -->
+    <!-- How Japanese sizing works -->
     <section class="content-band">
       <div class="page-inner">
         <article class="prose-card">
           <header class="prose-header">
-            <p class="mono-eyebrow">Japanese footwear engineering</p>
-            <h2 class="prose-main-title">Japanese shoe size conversion and JIS width standards</h2>
-            <p class="prose-lead">Japanese footwear sizing uses physical foot length in centimeters. Regulated under JIS S 5037, the system eliminates arbitrary numbering offsets and connects directly with the international metric Mondopoint standard.</p>
+            <p class="mono-eyebrow">How Japanese sizing works</p>
+            <h2 class="prose-main-title">Japanese shoe sizes are foot lengths</h2>
+            <p class="prose-lead">A Japanese shoe size is the length of the foot it fits, in centimetres. There is no separate scale to learn.</p>
           </header>
-
           <div class="content-prose">
-            <h3 class="heading-sm">Metric shoe sizing under JIS S 5037</h3>
-            <p>Japanese shoe sizing operates without historical barleycorn units. A shoe marked 26.5 cm fits a foot measuring 26.5 centimeters from the heel to the tip of the longest toe. South Korea uses the same metric footbed length in millimeters, making Japan 26.5 cm identical to Korea 265 mm.</p>
-            <p>Shoe lasts sculpted in Tokyo workshops incorporate 10 to 15 millimeters of toe clearance, known as sute-sun. Wearers measuring 260 millimeters in foot length select size 26.0 cm without adding extra numbers manually.</p>
-
-            <h3 class="heading-sm">Converting Japanese shoe sizes to US, UK, and European standards</h3>
-            <p>Converting Japanese shoe sizes to Western numbers depends on whether the wearer requires men or women footwear:</p>
-            <ul>
-              <li>For men shoes, Japanese centimeter sizes convert using standard ISO/TS 19407:2015 tables. A Japanese 26.0 cm corresponds to US Men 8.0 and UK 7.5. Japan 27.0 cm equals US Men 9.0, UK 8.5, and EU 42.5. Japan 28.0 cm maps to US Men 10.0, UK 9.5, and EU 44.0.</li>
-              <li>For women shoes, US labels run two sizes higher than UK labels for the same length. Japan 23.5 cm corresponds to US Women 6.5, UK 4.5, and EU 37.5. Japan 24.5 cm corresponds to US Women 7.5, UK 5.5, and EU 38.5. Japan 25.0 cm maps to US Women 8.0, UK 6.0, and EU 39.0.</li>
-            </ul>
-
-            <h3 class="heading-sm">Width classifications under JIS S 5037</h3>
-            <p>Footwear width in Japan is standardized across eight ball girth ratings. Western D width is standard medium in North America, but Japanese shoe manufacturers classify D as narrow. Japanese men footwear uses 2E as the standard baseline, covering roughly 60 percent of adult male lasts. Japanese women footwear uses E as standard baseline. Runners with broad metatarsal heads can select dedicated 3E wide or 4E super-wide options from brands like Asics and Mizuno.</p>
-
-            <h3 class="heading-sm">Fit notes for Asics, Mizuno, and Onitsuka Tiger</h3>
-            <p>Asics designs performance road running shoes in Kobe with firm heel counters and room for toe splay. Marathon runners training for 42 kilometer distances often choose a half size up (0.5 cm larger) to accommodate natural swelling over long mileage. Mizuno manufactures athletic shoes in Osaka featuring the Wave Plate system with square toe boxes. Onitsuka Tiger produces retro lifestyle sneakers like the Mexico 66 on slender vintage lasts, where buyers with wide feet frequently go up 0.5 cm for daily comfort.</p>
-
-            <h3 class="heading-sm">Measuring foot length for Japanese footwear</h3>
-            <p>To measure foot length accurately, tape a blank sheet of paper to a hard floor against a flat wall. Stand with your heel against the wall and mark the outermost edge of your longest toe with a vertical pencil. Measure the distance in centimeters with a ruler. A measurement of {cmText(m265)} centimeters corresponds to Japan {cmText(m265)} cm for men (US Men {m265.us}) or Japan {cmText(w265)} cm for women (US Women {w265.us}).</p>
+            <p>Shoes are numbered in half-centimetre steps: 24.0, 24.5, 25.0 and so on. The Japanese Industrial Standard behind this is JIS S 5037. The international standard ISO 9407 (Mondopoint) uses the same idea in millimetres, which is why a South Korean size 265 is the same as a Japanese 26.5.</p>
+            <p>Converting to US sizes depends on whether the shoe is a men's or a women's model, because the US has two scales. A JP {jm27.cm.toFixed(1)} is a US men's {jm27.us}, while a JP {jw25.cm.toFixed(1)} is a US women's {jw25.us}. Men's and women's models with the same JP number are made for the same foot length.</p>
+            <p>Japanese brands such as Asics and Mizuno also sell many models in wide fittings marked 2E, 3E or 4E. These letters describe width only, so choose the length first and the width second.</p>
+            <p>To find your size, measure your foot as described in our <a href="/what-is-my-shoe-size/">foot measuring guide</a> and look up the result in the table at the top of this page.</p>
           </div>
         </article>
       </div>
     </section>
+
+    <NikeCmCheck
+      heading="Our centimetre sizes checked against Nike's chart"
+      intro="Japanese sizes are centimetres, so the centimetre column has to be right."
+    />
+
+    <Sources
+      ids={['iso9407', 'iso19407', 'nikeMen', 'nikeWomen']}
+      method="Japanese sizes on this page are foot lengths in centimetres, the same basis as ISO 9407 (Mondopoint) and the conversion tables in ISO 19407. Our men's and women's centimetre columns match the CM/JP column of Nike's published charts."
+    />
 
     <!-- FAQ Section -->
     <section class="faq-band">
