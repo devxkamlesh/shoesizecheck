@@ -87,6 +87,8 @@ import { LATEST_RELEASE, formatReleaseDate } from '../data/releases';
           <li><a href="/contact/">Contact Us</a></li>
           <li><a href="/privacy-policy/">Privacy Policy</a></li>
           <li><a href="/terms/">Terms &amp; Conditions</a></li>
+          <!-- Shown once Google's consent message (AdSense Privacy & messaging) has loaded. -->
+          <li id="privacy-settings-item" hidden><button type="button" id="privacy-settings-btn" class="footer-link-btn">Privacy and cookie settings</button></li>
         </ul>
       </div>
 
@@ -251,6 +253,20 @@ import { LATEST_RELEASE, formatReleaseDate } from '../data/releases';
     color: var(--v-link);
     transform: translateX(2px);
   }
+  .footer-link-btn {
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--v-body);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    transition: color 0.15s ease;
+  }
+  .footer-link-btn:hover {
+    color: var(--v-link);
+  }
   .flag {
     font-size: 14px;
   }
@@ -336,6 +352,21 @@ import { LATEST_RELEASE, formatReleaseDate } from '../data/releases';
 </style>
 
 <script>
+  // "Privacy and cookie settings": reopens Google's consent message so visitors can change
+  // their choice. Uses Google's documented googlefc callback queue; the link stays hidden
+  // until Google's consent tool reports that its consent data is ready.
+  const gfc = ((window as any).googlefc = (window as any).googlefc || {});
+  gfc.callbackQueue = gfc.callbackQueue || [];
+  gfc.callbackQueue.push({
+    CONSENT_DATA_READY: () => {
+      const item = document.getElementById('privacy-settings-item');
+      if (item) item.hidden = false;
+    },
+  });
+  document.getElementById('privacy-settings-btn')?.addEventListener('click', () => {
+    gfc.callbackQueue.push(gfc.showRevocationMessage);
+  });
+
   const backToTopBtn = document.getElementById('back-to-top');
   backToTopBtn?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
