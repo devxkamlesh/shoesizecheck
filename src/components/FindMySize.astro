@@ -70,18 +70,18 @@ const serializedSizeData = JSON.stringify(SIZE_DATA);
         <!-- Reference table -->
         <div class="card fms-ref">
           <p class="mono-eyebrow" style="margin-bottom:12px">Quick reference</p>
-          <div class="fms-ref-grid">
-            <div class="fms-ref-row fms-ref-header">
-              <span>cm</span><span>in</span><span>US M</span><span>US W</span><span>EU M</span><span>India M</span>
+          <div class="fms-ref-grid" role="table" aria-label="Foot length to shoe size quick reference">
+            <div class="fms-ref-row fms-ref-header" role="row">
+              <span role="columnheader">cm</span><span role="columnheader">in</span><span role="columnheader">US M</span><span role="columnheader">US W</span><span role="columnheader">EU M</span><span role="columnheader">India M</span>
             </div>
             {quickRefRows.map(r => (
-              <div class="fms-ref-row">
-                <span>{r.cm}</span>
-                <span>{r.in}</span>
-                <span>{r.usM}</span>
-                <span>{r.usW}</span>
-                <span>{r.eu}</span>
-                <span>{r.india}</span>
+              <div class="fms-ref-row" role="row">
+                <span role="cell">{r.cm}</span>
+                <span role="cell">{r.in}</span>
+                <span role="cell">{r.usM}</span>
+                <span role="cell">{r.usW}</span>
+                <span role="cell">{r.eu}</span>
+                <span role="cell">{r.india}</span>
               </div>
             ))}
           </div>
@@ -97,7 +97,7 @@ const serializedSizeData = JSON.stringify(SIZE_DATA);
           <li class="fms-step"><div class="fms-step-num">3</div><div class="fms-step-body"><strong>Mark longest toe</strong><span>Pencil mark at the tip</span></div></li>
           <li class="fms-step"><div class="fms-step-num">4</div><div class="fms-step-body"><strong>Measure</strong><span>Wall edge to mark in cm or inches</span></div></li>
           <li class="fms-step"><div class="fms-step-num">5</div><div class="fms-step-body"><strong>Both feet</strong><span>Use the larger measurement</span></div></li>
-          <li class="fms-step"><div class="fms-step-num">6</div><div class="fms-step-body"><strong>Afternoon</strong><span>Feet expand slightly during the day. Measure later in the afternoon.</span></div></li>
+          <li class="fms-step"><div class="fms-step-num">6</div><div class="fms-step-body"><strong>Measure later in the day</strong><span>Feet expand slightly during the day. Measure later in the afternoon.</span></div></li>
         </ol>
         <a href="/shoe-size-by-foot-length/" class="btn-ghost fms-more-link">
           Full guide
