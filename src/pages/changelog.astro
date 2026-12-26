@@ -22,7 +22,7 @@ const pageSchema = JSON.stringify({
     "@type": "Person",
     "name": "Kamlesh Choudhary",
     "alternateName": "devxkamlesh",
-    "url": "https://devxkamlesh.online/"
+    "url": "https://devxkamlesh.com/"
   },
   "publisher": {
     "@type": "Organization",
@@ -54,12 +54,26 @@ const pageSchema = JSON.stringify({
         <p class="mono-eyebrow">Release history and updates</p>
         <h1 class="display-xl" style="font-size:clamp(28px,5vw,46px)">Website changelog</h1>
         <p class="hero-sub body-lg">This record documents revisions, formula calibrations, empirical measurements, and editorial updates across allshoesizeconverter.com.</p>
-        <p class="review-line">Latest release: November 14, 2026 · Maintained by Kamlesh Choudhary (<a href="https://devxkamlesh.online/" rel="me">devxkamlesh</a>)</p>
+        <p class="review-line">Latest release: {formatReleaseDate(releaseDate)} · Maintained by Kamlesh Choudhary (<a href="https://devxkamlesh.com/" rel="me">devxkamlesh</a>)</p>
       </div>
     </section>
 
     <section class="changelog-body">
       <div class="changelog-inner prose">
+
+        <article class="release-entry">
+          <div class="release-meta">
+            <span class="version-badge">v2.2.4</span>
+            <time datetime={release('2.2.4').date}>{formatReleaseDate(release('2.2.4').date)}</time>
+          </div>
+
+          <h2>Version 2.2.4</h2>
+
+          <h3>Maintainer link updated</h3>
+          <p>
+            The maintainer link in the footer, on the <a href="/editorial-policy/">editorial policy</a> and on this page now goes to devxkamlesh.com. The previous address no longer works. The latest release date at the top of this page had stayed at November 14, 2026, and now updates with each release. No size data changed.
+          </p>
+        </article>
 
         <article class="release-entry">
           <div class="release-meta">
